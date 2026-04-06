@@ -6,13 +6,20 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import lombok.Data;
 
+import java.time.LocalDateTime;
+
 @Entity
 @Data
-public class Shop {
+public class Items {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY) // 自增
     private Long id;
 
     private String shop;
+    private String title;
+    private LocalDateTime time;
+    private String intro;
+    private Long price;
     private String image;
+    private Integer stock; // 库存
 }

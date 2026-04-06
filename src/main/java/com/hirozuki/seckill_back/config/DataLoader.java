@@ -1,8 +1,8 @@
 package com.hirozuki.seckill_back.config;
 
-import com.hirozuki.seckill_back.entity.Product;
-import com.hirozuki.seckill_back.entity.Shop;
-import com.hirozuki.seckill_back.repo.ProductRepo;
+import com.hirozuki.seckill_back.entity.Items;
+import com.hirozuki.seckill_back.entity.Shops;
+import com.hirozuki.seckill_back.repo.ItemRepo;
 import com.hirozuki.seckill_back.repo.ShopRepo;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
@@ -12,32 +12,32 @@ import java.time.LocalDateTime;
 @Component
 public class DataLoader implements CommandLineRunner {
 
-    private final ProductRepo productRepo;
+    private final ItemRepo itemRepo;
     private final ShopRepo shopRepo;
 
-    public DataLoader(ProductRepo productRepo, ShopRepo shopRepo) {
-        this.productRepo = productRepo;
+    public DataLoader(ItemRepo itemRepo, ShopRepo shopRepo) {
+        this.itemRepo = itemRepo;
         this.shopRepo = shopRepo;
     }
 
     @Override
     public void run(String... args) throws Exception {
-        if (productRepo.count() == 0 && shopRepo.count() == 0) {
-            Product p = new Product();
-            p.setShop("Hirozuki");
-            p.setTitle("Flora Colour");
-            p.setTime(LocalDateTime.of(2026, 4, 1, 10, 0));
-            p.setIntro("Flora Colour\n以花与美少女为主题的插画集");
-            p.setPrice(25);
-            p.setImage("/images/1.png");
-            p.setStock(300);
+        if (itemRepo.count() == 0 && shopRepo.count() == 0) {
+            Items i = new Items();
+            i.setShop("Hirozuki");
+            i.setTitle("Flora Colour");
+            i.setTime(LocalDateTime.of(2026, 4, 1, 10, 0));
+            i.setIntro("Flora Colour\n以花与少女为主题的插画集");
+            i.setPrice(2500L);
+            i.setImage("/images/1.png");
+            i.setStock(300);
 
-            Shop shop = new Shop();
-            shop.setShop("Hirozuki");
-            shop.setImage("/images/avt.png");
+            Shops shops = new Shops();
+            shops.setShop("Hirozuki");
+            shops.setImage("/images/avt.png");
 
-            productRepo.save(p);
-            shopRepo.save(shop);
+            itemRepo.save(i);
+            shopRepo.save(shops);
         }
     }
 }

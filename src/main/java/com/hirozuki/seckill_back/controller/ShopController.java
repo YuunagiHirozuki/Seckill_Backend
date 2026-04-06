@@ -1,6 +1,6 @@
 package com.hirozuki.seckill_back.controller;
 
-import com.hirozuki.seckill_back.entity.Shop;
+import com.hirozuki.seckill_back.entity.Shops;
 import com.hirozuki.seckill_back.repo.ShopRepo;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -19,7 +19,7 @@ public class ShopController {
     }
 
     @GetMapping("/{id}")
-    public Shop getShop(@PathVariable Long id) {
+    public Shops getShop(@PathVariable Long id) {
         return shopRepo.findById(id).orElse(null);
     }
 }
