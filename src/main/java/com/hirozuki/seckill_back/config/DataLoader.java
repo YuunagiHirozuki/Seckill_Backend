@@ -2,8 +2,8 @@ package com.hirozuki.seckill_back.config;
 
 import com.hirozuki.seckill_back.entity.Items;
 import com.hirozuki.seckill_back.entity.Shops;
-import com.hirozuki.seckill_back.repo.ItemRepo;
-import com.hirozuki.seckill_back.repo.ShopRepo;
+import com.hirozuki.seckill_back.mapper.ItemMapper;
+import com.hirozuki.seckill_back.mapper.ShopMapper;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 
@@ -12,17 +12,19 @@ import java.time.LocalDateTime;
 @Component
 public class DataLoader implements CommandLineRunner {
 
-    private final ItemRepo itemRepo;
-    private final ShopRepo shopRepo;
+    private final ItemMapper itemMapper;
+    private final ShopMapper shopMapper;
 
-    public DataLoader(ItemRepo itemRepo, ShopRepo shopRepo) {
-        this.itemRepo = itemRepo;
-        this.shopRepo = shopRepo;
+    public DataLoader(ItemMapper itemMapper, ShopMapper shopMapper) {
+        this.itemMapper = itemMapper;
+        this.shopMapper = shopMapper;
     }
 
     @Override
     public void run(String... args) throws Exception {
-        if (itemRepo.count() == 0 && shopRepo.count() == 0) {
+        if (itemMapper.selectCount(null) == 0 &&
+                shopMapper.selectCount(null) == 0) {
+            
             Items i = new Items();
             i.setShop("Hirozuki");
             i.setTitle("Flora Colour");
@@ -36,8 +38,8 @@ public class DataLoader implements CommandLineRunner {
             shops.setShop("Hirozuki");
             shops.setImage("/images/avt.png");
 
-            itemRepo.save(i);
-            shopRepo.save(shops);
+            itemMapper.insert(i);
+            shopMapper.insert(shops);
         }
     }
 }

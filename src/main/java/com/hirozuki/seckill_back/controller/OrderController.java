@@ -2,7 +2,7 @@ package com.hirozuki.seckill_back.controller;
 
 import com.hirozuki.seckill_back.dto.OrderRequest;
 import com.hirozuki.seckill_back.entity.Orders;
-import com.hirozuki.seckill_back.repo.OrderRepo;
+import com.hirozuki.seckill_back.mapper.OrderMapper;
 import com.hirozuki.seckill_back.service.OrderService;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
@@ -14,23 +14,27 @@ import java.util.Map;
 public class OrderController {
 
     private final OrderService orderService;
-    private final OrderRepo orderRepo;
+    private final OrderMapper orderMapper;
 
     // 构造器注入
-    public OrderController(OrderService orderService, OrderRepo orderRepo) {
+    public OrderController(OrderService orderService, OrderMapper orderMapper) {
         this.orderService = orderService;
-        this.orderRepo = orderRepo;
+        this.orderMapper = orderMapper;
     }
 
-    @Valid
     @PostMapping("/buy")
-    public Map<String, Object> buyItem(@RequestBody OrderRequest request) {
+    public Map<String, Object> buyItem(@RequestBody @Valid OrderRequest request) {
         return orderService.buy(request.getItemId(), request.getQuantity());
     }
 
     @GetMapping("/{id}")
     public Orders getOrder(@PathVariable String id) {
-        return orderRepo.findById(id)
-                .orElseThrow(() -> new RuntimeException("订单不存在"));
+        Orders orders = orderMapper.selectById(id);
+
+        if (orders == null) {
+            throw new RuntimeException("订单不存在");
+        }
+
+        return orders;
     }
 }
