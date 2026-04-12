@@ -22,4 +22,5 @@ public class Items {
     private Long price;
     private String image;
     private Integer stock; // 库存
+    private Integer quantityLimit;
 }

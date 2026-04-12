@@ -7,6 +7,8 @@ import lombok.Data;
 @Data
 public class OrderRequest {
     @NotNull
+    private Long userId;
+    @NotNull
     private Long itemId;
     @Min(1)
     private int quantity;

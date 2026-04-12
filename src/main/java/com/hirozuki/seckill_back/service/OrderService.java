@@ -9,7 +9,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
-import java.util.Map;
 
 @Service
 public class OrderService {
@@ -24,50 +23,46 @@ public class OrderService {
     }
 
     @Transactional
-    public Map<String, Object> buy(Long itemId, int quantity) {
-
-        Long userId = 1L; // 固定用户值
-
-//        Items items = itemMapper.findById(itemId).orElseThrow(() -> new RuntimeException("商品不存在"));
-
-//        Long price = items.getPrice();
+    public Orders createOrder(Long userId, Long itemId, int quantity) {
 
         Items item = itemMapper.selectById(itemId);
         if (item == null) {
             throw new RuntimeException("商品不存在");
         }
 
-        // 创建订单
-        Orders orders = new Orders();
-        orders.setId(OrderIdGenerator.generate());
-        orders.setItemId(itemId);
-        orders.setUserId(userId);
-        orders.setQuantity(quantity);
-        orders.setTotalPrice(quantity * item.getPrice());
-        orders.setCreateTime(LocalDateTime.now());
-        orders.setStatus("PENDING");
+        Orders order = new Orders();
+        order.setId(OrderIdGenerator.generate());
+        order.setItemId(itemId);
+        order.setUserId(userId);
+        order.setQuantity(quantity);
+        order.setTotalPrice(quantity * item.getPrice());
+        order.setCreateTime(LocalDateTime.now());
+        order.setStatus("SUCCESS");
 
-        orderMapper.insert(orders);
+        orderMapper.insert(order);
 
-        // 原子扣库存
-        int row = itemMapper.decreaseStock(itemId, quantity);
-
-        if (row == 0) {
-            orders.setStatus("FAILED");
-            orderMapper.updateById(orders);
-
-            return Map.of(
-                    "orderId", orders.getId(),
-                    "status", "FAILED"
-            );
-        }
-
-        orders.setStatus("SUCCESS");
-        orderMapper.updateById(orders);
-
-        return Map.of(
-                "orderId", orders.getId(),
-                "status", "SUCCESS"
-        );
+        return order;
     }
 }
+//        // 原子扣库存
+//        int row = itemMapper.decreaseStock(itemId, quantity);
+//
+//        if (row == 0) {
+//            orders.setStatus("FAILED");
+//            orderMapper.updateById(orders);
+//
+//            return Map.of(
+//                    "orderId", orders.getId(),
+//                    "status", "FAILED"
+//            );
+//        }
+//
+//        orders.setStatus("SUCCESS");
+//        orderMapper.updateById(orders);
+//
+//        return Map.of(
+//                "orderId", orders.getId(),
+//                "status", "SUCCESS"
+//        );
+//    }
+//}

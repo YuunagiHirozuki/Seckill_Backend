@@ -1,31 +1,29 @@
 package com.hirozuki.seckill_back.controller;
 
-import com.hirozuki.seckill_back.dto.OrderRequest;
 import com.hirozuki.seckill_back.entity.Orders;
 import com.hirozuki.seckill_back.mapper.OrderMapper;
-import com.hirozuki.seckill_back.service.OrderService;
-import jakarta.validation.Valid;
-import org.springframework.web.bind.annotation.*;
-
-import java.util.Map;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/order")
 public class OrderController {
 
-    private final OrderService orderService;
+    //    private final OrderService orderService;
     private final OrderMapper orderMapper;
 
     // 构造器注入
-    public OrderController(OrderService orderService, OrderMapper orderMapper) {
-        this.orderService = orderService;
+    public OrderController(OrderMapper orderMapper) {
+//        this.orderService = orderService;
         this.orderMapper = orderMapper;
     }
 
-    @PostMapping("/buy")
-    public Map<String, Object> buyItem(@RequestBody @Valid OrderRequest request) {
-        return orderService.buy(request.getItemId(), request.getQuantity());
-    }
+//    @PostMapping("/buy")
+//    public Map<String, Object> buyItem(@RequestBody @Valid OrderRequest request) {
+//        return orderService.createOrder(request.getItemId(), request.getQuantity());
+//    }
 
     @GetMapping("/{id}")
     public Orders getOrder(@PathVariable String id) {
