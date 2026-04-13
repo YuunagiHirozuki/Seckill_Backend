@@ -11,19 +11,12 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/order")
 public class OrderController {
 
-    //    private final OrderService orderService;
     private final OrderMapper orderMapper;
 
     // 构造器注入
     public OrderController(OrderMapper orderMapper) {
-//        this.orderService = orderService;
         this.orderMapper = orderMapper;
     }
-
-//    @PostMapping("/buy")
-//    public Map<String, Object> buyItem(@RequestBody @Valid OrderRequest request) {
-//        return orderService.createOrder(request.getItemId(), request.getQuantity());
-//    }
 
     @GetMapping("/{id}")
     public Orders getOrder(@PathVariable String id) {

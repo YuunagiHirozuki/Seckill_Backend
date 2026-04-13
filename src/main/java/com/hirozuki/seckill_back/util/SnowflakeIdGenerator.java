@@ -1,6 +1,6 @@
 package com.hirozuki.seckill_back.util;
 
-//简化的雪花算法//TODO：后续优化可以换成该算法生成订单编号
+//简化的雪花算法//后续优化可以换成该算法生成订单编号
 public class SnowflakeIdGenerator {
 
     private final long workerId = 1L;

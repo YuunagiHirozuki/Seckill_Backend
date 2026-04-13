@@ -1,12 +1,15 @@
 package com.hirozuki.seckill_back.service;
 
+import com.hirozuki.seckill_back.dto.OrderRequest;
 import com.hirozuki.seckill_back.entity.Items;
 import com.hirozuki.seckill_back.mapper.ItemMapper;
+import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.script.RedisScript;
 import org.springframework.stereotype.Service;
 
 import java.util.Arrays;
+import java.util.UUID;
 
 @Service
 public class SeckillService {
@@ -15,13 +18,15 @@ public class SeckillService {
     private final ItemMapper itemMapper;
     private final RedisScript<Long> seckillScript;
     private final OrderService orderService;
+    private final RabbitTemplate rabbitTemplate;
 
     public SeckillService(StringRedisTemplate redisTemplate,
-                          ItemMapper itemMapper, RedisScript<Long> seckillScript, OrderService orderService) {
+                          ItemMapper itemMapper, RedisScript<Long> seckillScript, OrderService orderService, RabbitTemplate rabbitTemplate) {
         this.redisTemplate = redisTemplate;
         this.itemMapper = itemMapper;
         this.seckillScript = seckillScript;
         this.orderService = orderService;
+        this.rabbitTemplate = rabbitTemplate;
     }
 
     public String seckill(Long userId, Long itemId, int quantity) {
@@ -54,12 +59,24 @@ public class SeckillService {
 
         return switch (result.intValue()) {
             case 1 -> {
-                orderService.createOrder(userId, itemId, quantity);
-                yield "success";
+
+                OrderRequest request = new OrderRequest();
+                request.setOrderNo(UUID.randomUUID().toString());
+                request.setUserId(userId);
+                request.setItemId(itemId);
+                request.setQuantity(quantity);
+
+                rabbitTemplate.convertAndSend(
+                        "seckill.exchange",
+                        "seckill.key",
+                        request
+                );
+
+                yield "queued";//进入队列
             }
             case 0 -> "out of stock";
             case 2 -> "limit exceeded";
-            default -> "error";
+            default -> "failed";
         };
 
     }

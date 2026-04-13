@@ -6,6 +6,7 @@ import lombok.Data;
 
 @Data
 public class OrderRequest {
+    private String orderNo;
     @NotNull
     private Long userId;
     @NotNull

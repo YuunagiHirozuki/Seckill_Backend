@@ -5,6 +5,9 @@ import com.hirozuki.seckill_back.entity.Orders;
 import com.hirozuki.seckill_back.mapper.ItemMapper;
 import com.hirozuki.seckill_back.mapper.OrderMapper;
 import com.hirozuki.seckill_back.util.OrderIdGenerator;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -13,6 +16,7 @@ import java.time.LocalDateTime;
 @Service
 public class OrderService {
 
+    private static final Logger log = LoggerFactory.getLogger(MQOrderConsumer.class);
     private final ItemMapper itemMapper;
     private final OrderMapper orderMapper;
 
@@ -23,46 +27,35 @@ public class OrderService {
     }
 
     @Transactional
-    public Orders createOrder(Long userId, Long itemId, int quantity) {
+    public Orders createOrder(Long userId, Long itemId, int quantity, String orderNo) {
+        try {
+            int rows = itemMapper.decreaseStock(itemId, quantity);
 
-        Items item = itemMapper.selectById(itemId);
-        if (item == null) {
-            throw new RuntimeException("商品不存在");
+            if (rows == 0) {
+                throw new RuntimeException("库存不足");
+            }
+
+            Items item = itemMapper.selectById(itemId);
+            if (item == null) {
+                throw new RuntimeException("商品不存在");
+            }
+
+            Orders order = new Orders();
+            order.setId(OrderIdGenerator.generate());
+            order.setOrderNo(orderNo);
+            order.setUserId(userId);
+            order.setItemId(itemId);
+            order.setQuantity(quantity);
+            order.setTotalPrice(quantity * item.getPrice());
+            order.setStatus("SUCCESS");
+            order.setCreateTime(LocalDateTime.now());
+
+            orderMapper.insert(order);
+            log.info("createOrder finished");
+            return order;
+        } catch (DuplicateKeyException e) {
+            // 幂等：重复消息
+            return null;
         }
-
-        Orders order = new Orders();
-        order.setId(OrderIdGenerator.generate());
-        order.setItemId(itemId);
-        order.setUserId(userId);
-        order.setQuantity(quantity);
-        order.setTotalPrice(quantity * item.getPrice());
-        order.setCreateTime(LocalDateTime.now());
-        order.setStatus("SUCCESS");
-
-        orderMapper.insert(order);
-
-        return order;
     }
 }
-//        // 原子扣库存
-//        int row = itemMapper.decreaseStock(itemId, quantity);
-//
-//        if (row == 0) {
-//            orders.setStatus("FAILED");
-//            orderMapper.updateById(orders);
-//
-//            return Map.of(
-//                    "orderId", orders.getId(),
-//                    "status", "FAILED"
-//            );
-//        }
-//
-//        orders.setStatus("SUCCESS");
-//        orderMapper.updateById(orders);
-//
-//        return Map.of(
-//                "orderId", orders.getId(),
-//                "status", "SUCCESS"
-//        );
-//    }
-//}

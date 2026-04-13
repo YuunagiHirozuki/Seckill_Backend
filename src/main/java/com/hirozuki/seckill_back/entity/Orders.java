@@ -11,8 +11,9 @@ import java.time.LocalDateTime;
 public class Orders {
     @Id
     private String id;
-    private Long itemId;
+    private String orderNo;
     private Long userId;
+    private Long itemId;
     private Integer quantity; // 购买数量
     private Long totalPrice; // 总价
     private String status; // SUCCESS / FAILED
