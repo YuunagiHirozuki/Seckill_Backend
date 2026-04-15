@@ -1,0 +1,103 @@
+import http from "k6/http";
+import { sleep, check } from "k6";
+import { Counter } from "k6/metrics";
+import { randomIntBetween } from "https://jslib.k6.io/k6-utils/1.4.0/index.js";
+import exec from "k6/execution";
+
+// 自定义指标：真实记录后端返回“成功”的次数
+const successOrders = new Counter("success_orders");
+const failedOrders = new Counter("failed_orders");
+const userPool = [];
+// const quantity = randomQuantity();
+
+for (let i = 1; i <= 1000; i++) {
+  userPool.push(i);
+}
+
+export const options = {
+  scenarios: {
+    spike_test: {
+      executor: "constant-vus",
+      vus: 500,
+      duration: "30s",
+    },
+  },
+  thresholds: {
+    http_req_failed: ["rate<0.01"],
+    http_req_duration: ["p(95)<500"],
+  },
+};
+
+// function randomQuantity() {
+//   const r = Math.random();
+
+//   if (r < 0.7) return 1; // 70%买1
+//   if (r < 0.9) return 2; // 20%买2
+//   if (r < 0.97) return 3; // 7%买3
+//   return randomIntBetween(4, 5); // 3%买4~5
+// }
+
+export default function () {
+  const url = "http://localhost:8080/api/seckill/buy";
+
+  const userId = userPool[randomIntBetween(0, userPool.length - 1)];
+
+  const payload = JSON.stringify({
+    userId: userId,
+    itemId: 1,
+    quantity: 1,
+  });
+
+  const params = {
+    headers: {
+      "Content-Type": "application/json",
+    },
+  };
+
+  let res = http.post(url, payload, params);
+
+  if (!res) {
+    failedOrders.add(1);
+    return;
+  }
+
+  if (res.status !== 200) {
+    failedOrders.add(1);
+    return;
+  }
+
+  let isHttpOk = res.status === 200;
+
+  // 根据返回 JSON 判断是否成功
+  let body;
+  try {
+    body = JSON.parse(res.body);
+  } catch (e) {
+    body = {};
+  }
+
+  let status = body.status || "";
+
+  let isSuccess = isHttpOk && status === "SUCCESS";
+  let isFailed =
+    status === "out of stock" ||
+    status === "limit exceeded" ||
+    status === "failed";
+
+  check(res, {
+    HTTP200: () => isHttpOk,
+    业务成功: () => isSuccess,
+  });
+
+  if (isSuccess) successOrders.add(1);
+  if (isFailed) failedOrders.add(1);
+  if (
+    res.status !== 200 &&
+    exec.vu.idInTest === 1 &&
+    exec.vu.iterationInInstance === 0
+  ) {
+    console.log(`❌ ${res.status} | ${res.body}\n`);
+  }
+
+  sleep(0);
+}
