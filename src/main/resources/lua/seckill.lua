@@ -10,6 +10,8 @@ local userId = ARGV[1]
 local limit = tonumber(ARGV[2])
 local quantity = tonumber(ARGV[3])
 
+-- 库存判断
+
 if not stock or stock < quantity then
     return 0
 end

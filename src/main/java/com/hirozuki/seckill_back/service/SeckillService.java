@@ -60,7 +60,7 @@ public class SeckillService {
         return switch (result.intValue()) {
             case 1 -> {
 
-                OrderRequest request = new OrderRequest();
+                OrderRequest request = new OrderRequest();//组装订单请求
                 request.setOrderNo(UUID.randomUUID().toString());
                 request.setUserId(userId);
                 request.setItemId(itemId);
@@ -91,7 +91,7 @@ public class SeckillService {
 
             synchronized (this) {
 
-                if (Boolean.FALSE.equals(redisTemplate.hasKey(stockKey))) {
+                if (Boolean.FALSE.equals(redisTemplate.hasKey(stockKey))) {//todo:没有重新检查 limitKey。
 
                     Items item = itemMapper.selectById(itemId);
 

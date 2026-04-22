@@ -1,18 +1,15 @@
 package com.hirozuki.seckill_back.entity;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableId;
 import lombok.Data;
 
 import java.time.LocalDateTime;
 
-@Entity
 @Data
 public class Items {
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY) // 自增
+
+    @TableId(type = IdType.AUTO) // 自增
     private Long id;
 
     private String shop;
