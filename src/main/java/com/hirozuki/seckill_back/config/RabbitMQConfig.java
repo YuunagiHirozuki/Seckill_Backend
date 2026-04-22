@@ -32,6 +32,13 @@ public class RabbitMQConfig {
     }
 
     @Bean
+    public Binding deadBinding() {
+        return BindingBuilder.bind(deadQueue())
+                .to(exchange())
+                .with("dead.key");
+    }
+    
+    @Bean
     public DirectExchange exchange() {
         return new DirectExchange(SECKILL_EXCHANGE);
     }
